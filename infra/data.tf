@@ -37,15 +37,7 @@ resource "aws_dynamodb_table" "incidents" {
   }
 }
 
-resource "aws_s3_bucket" "reports" {
-  bucket        = "shopops-reports-${data.aws_caller_identity.me.account_id}"
-  force_destroy = true # vidé automatiquement au terraform destroy
+locals {
+  reports_bucket = "shopops-reports-${data.aws_caller_identity.me.account_id}"
 }
 
-resource "aws_s3_bucket_public_access_block" "reports" {
-  bucket                  = aws_s3_bucket.reports.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}

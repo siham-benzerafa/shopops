@@ -22,7 +22,7 @@ resource "aws_lambda_function" "incident" {
   environment {
     variables = {
       INCIDENTS_TABLE = aws_dynamodb_table.incidents.name
-      REPORTS_BUCKET  = aws_s3_bucket.reports.bucket
+      REPORTS_BUCKET  = local.reports_bucket
     }
   }
 }

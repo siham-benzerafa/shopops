@@ -32,7 +32,7 @@ output "incidents_table" {
 }
 
 output "reports_bucket" {
-  value = aws_s3_bucket.reports.bucket
+  value = local.reports_bucket
 }
 
 output "cpu_alarm_name" {

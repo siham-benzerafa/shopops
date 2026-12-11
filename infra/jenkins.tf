@@ -24,7 +24,7 @@ locals {
 
 resource "aws_security_group" "jenkins" {
   name        = "shopops-jenkins"
-  description = "Jenkins : SSH et 8080 limites a l'admin + webhooks GitHub"
+  description = "Jenkins : SSH et 8080 limites a ladmin + webhooks GitHub"
   vpc_id      = aws_vpc.main.id
 
   ingress {
