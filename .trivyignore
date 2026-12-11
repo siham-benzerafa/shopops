@@ -1,0 +1,3 @@
+# spring-webflux 6.2.19 : correctif seulement en 7.0.9 (version majeure de Spring). Risque accepté, à revoir.
+CVE-2026-47890
+CVE-2026-47892
