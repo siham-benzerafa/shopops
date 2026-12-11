@@ -1,0 +1,20 @@
+# Règle d'alerte : un Pod du namespace "retail" est en CrashLoopBackOff
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shopops-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: shopops.pods
+      rules:
+        - alert: PodCrashLoopBackOff
+          expr: max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", namespace="retail"}[5m]) >= 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} en CrashLoopBackOff"
+            description: "Le conteneur {{ $labels.container }} du pod {{ $labels.pod }} (namespace {{ $labels.namespace }}) redémarre en boucle."

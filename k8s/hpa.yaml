@@ -1,0 +1,23 @@
+# Autoscaling horizontal du microservice ui : de 2 à 5 réplicas (étape 7)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ui
+  namespace: retail
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ui
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50   # % de la "request" CPU (100m) : se déclenche vite pendant la démo
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60

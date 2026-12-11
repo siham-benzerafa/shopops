@@ -1,0 +1,2 @@
+# Copiez ce fichier en terraform.tfvars et adaptez (ce fichier est ignoré par Git)
+admin_cidr = "203.0.113.10/32" # <- remplacez par VOTRE IP : curl -s https://checkip.amazonaws.com

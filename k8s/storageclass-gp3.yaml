@@ -1,0 +1,12 @@
+# StorageClass "gp3" : disques EBS gp3 créés par le driver EBS CSI (étape 5)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  fsType: ext4
+volumeBindingMode: WaitForFirstConsumer   # le disque est créé dans la même zone que le Pod
+reclaimPolicy: Delete                      # le disque disparaît avec le PVC (évite les volumes orphelins facturés)
+allowVolumeExpansion: true

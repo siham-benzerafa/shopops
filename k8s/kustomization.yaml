@@ -1,0 +1,125 @@
+# Manifeste officiel AWS (v1.6.3, copié dans base/) + nos adaptations, sans modifier le fichier d'origine.
+# Application :  kubectl apply -k k8s/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: retail
+
+resources:
+  - base/kubernetes.yaml
+
+patches:
+  # --- 1) Le panier (carts) utilise la VRAIE table DynamoDB au lieu de la DynamoDB locale ---
+  - target:
+      kind: ConfigMap
+      name: carts
+    patch: |-
+      - op: remove
+        path: /data/AWS_ACCESS_KEY_ID
+      - op: remove
+        path: /data/AWS_SECRET_ACCESS_KEY
+      - op: remove
+        path: /data/RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT
+      - op: replace
+        path: /data/RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME
+        value: shopops-carts
+      - op: replace
+        path: /data/RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE
+        value: "false"
+      - op: add
+        path: /data/AWS_REGION
+        value: us-east-1
+
+  # --- 2) On supprime la DynamoDB locale devenue inutile ---
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: carts-dynamodb
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: carts-dynamodb
+
+  # --- 3) Sondes "liveness" (le manifeste d'origine n'a que des "readiness") ---
+  # + ui : requête mémoire réduite (256Mi au lieu de 512Mi) pour que l'HPA puisse monter à 5 réplicas
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ui
+      spec:
+        template:
+          spec:
+            containers:
+              - name: ui
+                livenessProbe:
+                  httpGet: {path: /actuator/health/liveness, port: 8080}
+                  initialDelaySeconds: 45
+                  periodSeconds: 10
+                  failureThreshold: 3
+                resources:
+                  requests: {cpu: 100m, memory: 256Mi}
+                  limits: {memory: 512Mi}
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: carts
+      spec:
+        template:
+          spec:
+            containers:
+              - name: carts
+                livenessProbe:
+                  httpGet: {path: /actuator/health/liveness, port: 8080}
+                  initialDelaySeconds: 45
+                  periodSeconds: 10
+                  failureThreshold: 3
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: orders
+      spec:
+        template:
+          spec:
+            containers:
+              - name: orders
+                livenessProbe:
+                  httpGet: {path: /actuator/health/liveness, port: 8080}
+                  initialDelaySeconds: 45
+                  periodSeconds: 10
+                  failureThreshold: 3
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: catalog
+      spec:
+        template:
+          spec:
+            containers:
+              - name: catalog
+                livenessProbe:
+                  httpGet: {path: /health, port: 8080}
+                  initialDelaySeconds: 20
+                  periodSeconds: 10
+                  failureThreshold: 3
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+      spec:
+        template:
+          spec:
+            containers:
+              - name: checkout
+                livenessProbe:
+                  httpGet: {path: /health, port: 8080}
+                  initialDelaySeconds: 20
+                  periodSeconds: 10
+                  failureThreshold: 3

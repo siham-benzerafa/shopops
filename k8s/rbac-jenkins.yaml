@@ -1,0 +1,36 @@
+# Droits de Jenkins sur le namespace "retail" (déploiement uniquement, pas d'admin).
+#
+# Pourquoi ce fichier ? Jenkins s'authentifie auprès d'EKS avec LabRole (profil d'instance).
+# Or LabRole est AUSSI le rôle des nœuds : EKS le rattache donc au groupe "system:nodes",
+# qui n'a aucun droit sur les Deployments. On accorde ici ces droits (et seulement ceux-là)
+# à ce groupe. Compromis propre au Learner Lab (un seul rôle imposé) : à citer en soutenance.
+# En production : un rôle IAM dédié à Jenkins + un "access entry" EKS.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jenkins-deployer
+  namespace: retail
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-deployer
+  namespace: retail
+subjects:
+  - kind: Group
+    name: system:nodes
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: jenkins-deployer
+  apiGroup: rbac.authorization.k8s.io

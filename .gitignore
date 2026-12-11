@@ -39,4 +39,14 @@ screenshots
 !.yarn/plugins
 !.yarn/releases
 !.yarn/sdks
-!.yarn/versions
+!.yarn/versions# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/backend.hcl
+infra/terraform.tfvars
+infra/*.zip
+# Secrets / clés : JAMAIS dans Git
+*.pem
+*.key
+.env

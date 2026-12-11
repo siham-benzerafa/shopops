@@ -1,0 +1,59 @@
+# kube-prometheus-stack allégé pour 2 x t3.medium. Mot de passe Grafana : passé en ligne de commande, jamais ici.
+defaultRules:
+  rules:
+    etcd: false                 # composants du plan de contrôle NON accessibles sur EKS
+    kubeSchedulerAlerting: false
+    kubeControllerManager: false
+    kubeProxy: false
+
+kubeEtcd: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeProxy: {enabled: false}
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Prometheus ira chercher les PrometheusRule de TOUS les namespaces (même sans label "release")
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 150m, memory: 600Mi}
+      limits: {memory: 1200Mi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3          # disque EBS gp3 persistant
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 8Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: {cpu: 20m, memory: 64Mi}
+
+grafana:
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: gp3                # disque EBS gp3 persistant
+    size: 5Gi
+  service:
+    type: ClusterIP                      # pas de Load Balancer de plus (coût) : accès par port-forward
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 400Mi}
+
+prometheusOperator:
+  resources:
+    requests: {cpu: 30m, memory: 64Mi}
+
+kube-state-metrics:
+  resources:
+    requests: {cpu: 20m, memory: 48Mi}
+
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 10m, memory: 24Mi}
