@@ -43,12 +43,19 @@ pipeline {
       }
     }
 
-    stage('Trivy Security Scan') {
+        stage('Trivy Security Scan') {
       steps {
-        // 1) Rapport complet (HIGH + CRITICAL), informatif, ne bloque jamais
-        sh 'trivy image --severity HIGH,CRITICAL --exit-code 0 "$IMAGE"'
-        // 2) Barrière de sécurité : bloque seulement les CRITICAL pour lesquelles un correctif existe
-        sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code "$TRIVY_BLOCK_EXIT_CODE" "$IMAGE"'
+        sh '''
+          # /tmp est en RAM (~1 Go) sur Amazon Linux 2023 : trop petit pour la base Java de Trivy.
+          # Les fichiers temporaires vont sur le disque (20 Go).
+          mkdir -p "$HOME/trivy-tmp"
+          export TMPDIR="$HOME/trivy-tmp"
+
+          # 1) Rapport complet (HIGH + CRITICAL), informatif, ne bloque jamais
+          trivy image --severity HIGH,CRITICAL --exit-code 0 "$IMAGE"
+          # 2) Barrière : bloque seulement les CRITICAL pour lesquelles un correctif existe
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code "$TRIVY_BLOCK_EXIT_CODE" "$IMAGE"
+        '''
       }
     }
 
